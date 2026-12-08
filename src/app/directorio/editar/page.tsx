@@ -8,12 +8,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function EditProfilePage({
+export default async function EditProfilePage({
   searchParams,
 }: {
-  searchParams: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const fromMembership = searchParams.desde === 'membresia';
+  const params = await searchParams;
+  const fromMembership = params.desde === 'membresia';
 
   return (
     <section className="container mx-auto max-w-4xl px-4 py-12 md:py-16">
