@@ -13,13 +13,15 @@ interface Props {
   hint: string;
   /** A message to show on the email step (e.g. "your session expired"). */
   message?: string;
+  /** Preload this email in the email field (from ?email=). */
+  initialEmail?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onSignedIn: (body: any) => void;
 }
 
-export default function SignIn({ hint, message = '', onSignedIn }: Props) {
+export default function SignIn({ hint, message = '', initialEmail = '', onSignedIn }: Props) {
   const [step, setStep] = useState<'email' | 'code'>('email');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState(message);
   const [busy, setBusy] = useState(false);

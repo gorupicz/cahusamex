@@ -140,6 +140,8 @@ export default function ProfileEditor() {
   const params = useSearchParams();
   const next = safeNext(params.get('next'));
   const toConnect = !!next?.startsWith('/connect');
+  const fromMembership = params.get('desde') === 'membresia';
+  const urlEmail = params.get('email')?.trim().toLowerCase() ?? '';
 
   const [state, setState] = useState<'loading' | 'signin' | 'form'>('loading');
   /** The form, or the "Quitar mi perfil" screen. */
@@ -258,14 +260,17 @@ export default function ProfileEditor() {
   }
 
   if (state === 'signin') {
+    const hint = removing
+      ? 'Para quitar tu perfil, confirma que eres tú: entra con el correo con el que te registraste a un evento de CAHUSA MX, al calendario de Luma, a La Bolsa MX o a Cancún Tech Day. Te mandamos un código.'
+      : fromMembership
+      ? 'Estás completando tu perfil del directorio de tu membresía de CAHUSA MX. Usa el mismo correo con el que te afiliaste.'
+      : 'Usa el correo con el que te registraste a un evento de CAHUSA MX en Luma. Si no te registraste, también puedes crear un perfil nuevo con cualquier correo.';
+
     return (
       <SignIn
-        hint={
-          removing
-            ? 'Para quitar tu perfil, confirma que eres tú: entra con el correo con el que te registraste a un evento de CAHUSA MX, al calendario de Luma, a La Bolsa MX o a Cancún Tech Day. Te mandamos un código.'
-            : 'Usa el correo con el que te registraste a un evento de CAHUSA MX en Luma. Si no te registraste, también puedes crear un perfil nuevo con cualquier correo.'
-        }
+        hint={hint}
         message={signInMsg}
+        initialEmail={urlEmail}
         onSignedIn={show}
       />
     );
@@ -305,6 +310,11 @@ export default function ProfileEditor() {
       {toConnect && !saved && (
         <p className="rounded-lg bg-primary-50 p-4 text-navy">
           Connect necesita tu perfil: con él armamos tu presentación en cada intro. Guárdalo y te llevamos de vuelta.
+        </p>
+      )}
+      {fromMembership && !saved && (
+        <p className="rounded-lg bg-teal-50 p-4 text-navy">
+          Uno de los beneficios de tu membresía de CAHUSA MX es aparecer en el directorio. Completa tu perfil y activa «Publicar en el directorio» antes de guardar para que todos te vean.
         </p>
       )}
       <p className="text-muted-foreground">
@@ -479,7 +489,7 @@ export default function ProfileEditor() {
         {photoMsg && <p className="text-sm text-danger">{photoMsg}</p>}
       </div>
 
-      <div className="flex items-start gap-3 rounded-lg border p-4">
+      <div className={`flex items-start gap-3 rounded-lg border p-4 ${fromMembership && !form.published ? 'border-teal bg-teal-50' : ''}`}>
         <Switch id="p-published" checked={form.published} onCheckedChange={(v) => set('published', v)} />
         <div>
           <Label htmlFor="p-published" className="text-base">
@@ -489,12 +499,17 @@ export default function ProfileEditor() {
             Si lo activas, cualquiera puede ver tu perfil en cahusa.mx/directorio. Tu correo nunca se muestra. Puedes desactivarlo cuando
             quieras.
           </p>
+          {fromMembership && !form.published && (
+            <p className="mt-2 text-sm font-medium text-navy">
+              ⚠️ Activa esta opción para aparecer en el directorio y aprovechar tu membresía.
+            </p>
+          )}
         </div>
       </div>
 
       {msg && <p className="text-danger" role="alert">{msg}</p>}
       {saved && (
-        <div className="rounded-lg bg-success-50 p-4 text-success-700" role="status">
+        <div className={`rounded-lg p-4 ${profile?.published ? 'bg-success-50 text-success-700' : 'bg-amber-50 text-amber-900'}`} role="status">
           {profile?.published && profile.slug ? (
             <>
               Guardado. Tu perfil ya está en el directorio:{' '}
@@ -503,7 +518,10 @@ export default function ProfileEditor() {
               </Link>
             </>
           ) : (
-            'Guardado. Tu perfil no está publicado: nadie más lo ve.'
+            <>
+              Guardado. Tu perfil no está publicado: nadie más lo ve.
+              {fromMembership && ' Para aparecer en el directorio, activa «Publicar en el directorio» y guarda de nuevo.'}
+            </>
           )}
         </div>
       )}
