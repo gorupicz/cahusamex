@@ -18,6 +18,8 @@ export const env = {
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? '',
   stripePriceBusiness: process.env.STRIPE_PRICE_BUSINESS ?? '',
   stripePriceBusinessPlus: process.env.STRIPE_PRICE_BUSINESS_PLUS ?? '',
+  /** Shared with labolsa.mx's server, which edits profiles for its signed-in users (see partnerEmail). */
+  labolsaToken: process.env.LABOLSA_DIRECTORY_TOKEN ?? '',
   siteUrl: (process.env.SITE_URL || 'https://cahusa.mx').replace(/\/+$/, ''),
   /** Sender of the sign-in codes. */
   mailFrom: process.env.DIRECTORY_MAIL_FROM || 'CAHUSA MX <directorio@cahusa.mx>',
@@ -170,6 +172,19 @@ export function sessionEmail(req: Request): string | null {
   if (!sameHash(sig, sign(`${b64}.${exp}`)) || Number(exp) < Date.now()) return null;
   const email = Buffer.from(b64, 'base64url').toString();
   return EMAIL_RE.test(email) ? email : null;
+}
+
+/**
+ * The email behind a server-to-server call from labolsa.mx, whose /directorio edits this same
+ * directory: labolsa.mx signs its user in, checks that the email is verified and sends it in
+ * X-Directory-Email with LABOLSA_DIRECTORY_TOKEN. Without the token (or with a wrong one) this is
+ * null, so the header alone never identifies anyone.
+ */
+export function partnerEmail(req: Request): string | null {
+  if (env.labolsaToken.length < 32) return null;
+  if (!sameHash(hmac(req.headers.get('authorization') ?? ''), hmac(`Bearer ${env.labolsaToken}`))) return null;
+  const email = (req.headers.get('x-directory-email') ?? '').trim().toLowerCase();
+  return email.length <= 200 && EMAIL_RE.test(email) ? email : null;
 }
 
 // ---------- Resend ----------

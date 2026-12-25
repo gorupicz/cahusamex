@@ -221,6 +221,7 @@ Only `directory_profiles` (published rows, public columns) and `directory_public
 | `CRON_SECRET` | Vercel sends it to the cron (`/api/directorio/ctd-sync`) | For the cancuntech.day sync (secret) |
 | `CTD_SYNC_TOKEN` | Pushes our profiles to cancuntech.day (it keeps the sha-256, source `cahusamex`) | For the sync (secret) |
 | `CTD_EXPORT_TOKEN` | Reads cancuntech.day's profiles (it keeps the sha-256, source `cahusamex-export`). Without it the cron only pushes. | For the sync (secret) |
+| `LABOLSA_DIRECTORY_TOKEN` | Lets labolsa.mx's server edit profiles for its signed-in users (same value there). Without it labolsa.mx sends people to `/directorio/editar` here. | For labolsa.mx/directorio (secret) |
 | `CTD_PULL` | `apply` makes the pull write. Any other value (or none): the cron pulls as a dry run and only logs the counts. | For the sync |
 
 Without the Supabase variables or the session secret every API route answers `unavailable` and the directory shows "No pudimos cargar el directorio".
@@ -267,6 +268,12 @@ The published profiles of this directory appear in **cancuntech.day/directorio**
 - **Connect:** unclaimed cancuntech.day copies are not in the matching pool (theirs doesn't match ours either), but they get direct intros from their public profile; the intro says "Te escribo porque estás en el directorio de Cancún Tech Day (cancuntech.day)."
 
 **Check a run:** `GET /api/directorio/ctd-sync?dry=1` with `Authorization: Bearer $CRON_SECRET` runs both directions and rolls them back, returning `push` and `pull` counts. Logs: Vercel → Functions → `ctd sync`. Last pull: `select * from directory_sync_state where source = 'ctd'`.
+
+## labolsa.mx/directorio
+
+La Bolsa MX (repo `bolsadereservas`, `docs/technical/SHARED_DIRECTORY.md`) shows **this same directory** (owner's request, 2026-12-25). There is no copy and nothing to sync: it reads the published profiles from this Supabase project with the publishable key, and its editor calls `POST/GET /api/directorio/{profile,photo,remove}` from its server with `Authorization: Bearer $LABOLSA_DIRECTORY_TOKEN` and `X-Directory-Email` (the verified email of the La Bolsa MX session; `partnerEmail` in `src/lib/server/core.ts`). An edit there is an edit here, and reaches cancuntech.day on the next cron.
+
+Its list is cached for 5 minutes, its profile pages for 30 seconds. **Changing the public columns, `CATEGORY_KEYS` or `CITY_OPTIONS` here means changing them there too.**
 
 ## Importing the pool
 
