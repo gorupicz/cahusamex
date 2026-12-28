@@ -85,7 +85,6 @@ create or replace function public.directory_ctd_sync(p_rows jsonb, p_dry_run boo
 returns jsonb
 language plpgsql
 set search_path = ''
-set directory.syncing = 'on'
 as $$
 declare
   v_own_photo_re constant text := '^https://xfkicfgxznzvuffnufts\.supabase\.co/storage/v1/object/public/directory-photos/([A-Za-z0-9/_.-]+)$';
@@ -101,6 +100,8 @@ begin
     raise exception 'rows must be an array of at most 1000' using errcode = '22023';
   end if;
 
+  -- These writes are not edits by the owner (directory_profiles_edited).
+  perform set_config('directory.syncing', 'on', true);
   begin
     drop table if exists pg_temp.ctd_src;
     create temporary table ctd_src on commit drop as
@@ -281,6 +282,7 @@ begin
   exception when sqlstate 'DRYRN' then
     null; -- everything above is rolled back; v_result stays
   end;
+  perform set_config('directory.syncing', '', true);
 
   return v_result;
 end;
