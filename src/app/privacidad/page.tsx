@@ -102,7 +102,8 @@ export default function PrivacyPage() {
             que organiza Latinx Tech Group: le enviamos lo que muestra tu perfil (nombre, tipo, empresa, cargo, frase, descripción,
             servicios, categorías, ciudad, sitio web y foto), tu correo, para que puedas reclamar allá tu perfil y recibir intros (no
             se muestra), y tu LinkedIn (tampoco se muestra). Si reclamas, editas o despublicas tu perfil aquí, o nos pides salir, la
-            copia de cancuntech.day se actualiza en minutos. Los borradores que nunca se publicaron no se envían, ni los perfiles que
+            copia de cancuntech.day se actualiza en minutos; si reclamaste tu perfil en los dos sitios, en ambos se muestra tu edición
+            más reciente y para quitarlo hay que hacerlo en cada uno. Los borradores que nunca se publicaron no se envían, ni los perfiles que
             solo están aquí porque vienen de cancuntech.day y no los has reclamado aquí.
           </p>
         </section>
