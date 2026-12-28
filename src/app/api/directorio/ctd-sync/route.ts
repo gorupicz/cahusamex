@@ -13,6 +13,9 @@
 //    Skipped while CTD_EXPORT_TOKEN is not set, and always a dry run (counts in the log, nothing
 //    written) until CTD_PULL=apply, so the first real pull is a deliberate switch.
 //
+// Claimed on both sites: the copy with the newer edited_at replaces the other, whichever side it is on
+// (20261228150000_directory_latest_edit_wins.sql in both projects).
+//
 // No loops: an unclaimed copy of one of their profiles (source_events exactly {cancuntechday}) is
 // never pushed back, and they never export an unclaimed copy of ours. A profile unpublished here
 // only because it left cancuntech.day is "held": counted as seen there, nothing else.
@@ -34,7 +37,7 @@ const PUSH_BATCH = 250;
 const EXPORT_PAGE = 500;
 const APPLY_BATCH = 500;
 const COLUMNS =
-  'email,status,published,connect_opt_out,source_events,ctd_status,name,kind,company,job_title,headline,description,services,categories,city,website,linkedin_url,photo_path';
+  'email,status,published,connect_opt_out,source_events,ctd_status,name,kind,company,job_title,headline,description,services,categories,city,website,linkedin_url,photo_path,edited_at';
 
 const sha256 = (email: string) => createHash('sha256').update(email.trim().toLowerCase(), 'utf8').digest('hex');
 
@@ -81,8 +84,10 @@ async function push(profiles: Row[], token: string, dryRun: boolean) {
         city: p.city,
         website: p.website,
         linkedin_url: p.linkedin_url,
-        // A photo kept in cancuntech.day's bucket is theirs already: only our own paths travel.
-        photo_url: p.photo_path && !p.photo_path.startsWith('https://') ? photoBase + p.photo_path : null,
+        // A photo kept in cancuntech.day's bucket travels as its URL: they see it is theirs and keep it.
+        photo_url: !p.photo_path ? null : p.photo_path.startsWith('https://') ? p.photo_path : photoBase + p.photo_path,
+        // Claimed on both sites: the latest edit wins, on whichever side it was made.
+        edited_at: p.edited_at,
       });
     } else if (p.connect_opt_out || p.status === 'claimed') {
       rows.push({ email_sha256: hash, hidden: true });
